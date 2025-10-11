@@ -151,7 +151,7 @@ export default function PlaylistCreator() {
   const [newUrl, setNewUrl] = useState("");
   const [bulkUrls, setBulkUrls] = useState("");
   const [showBrowser, setShowBrowser] = useState(false);
-  const [browserUrl, setBrowserUrl] = useState("https://www.example.com");
+  const [browserUrl, setBrowserUrl] = useState("https://google.com");
   
   // Layout and PiP settings
   const [layout, setLayout] = useState<'left' | 'right' | 'top' | 'compact'>('left');
