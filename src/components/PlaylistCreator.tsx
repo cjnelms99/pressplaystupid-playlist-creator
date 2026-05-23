@@ -1241,6 +1241,21 @@ export default function PlaylistCreator() {
               value={tsCrawlUrl}
               onChange={(e) => setTsCrawlUrl(e.target.value)}
             />
+            <div className="flex items-center justify-between rounded-md border p-3">
+              <div>
+                <Label htmlFor="ts-auto" className="text-sm font-medium">
+                  Auto-detect segments
+                </Label>
+                <p className="text-xs text-muted-foreground">
+                  Probe the URL sequentially and stop at the first missing segment.
+                </p>
+              </div>
+              <Switch
+                id="ts-auto"
+                checked={tsAutoDetect}
+                onCheckedChange={setTsAutoDetect}
+              />
+            </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="text-xs text-muted-foreground">Start index (optional)</label>
@@ -1252,7 +1267,9 @@ export default function PlaylistCreator() {
                 />
               </div>
               <div>
-                <label className="text-xs text-muted-foreground">Number of segments</label>
+                <label className="text-xs text-muted-foreground">
+                  {tsAutoDetect ? "Max segments to probe" : "Number of segments"}
+                </label>
                 <Input
                   type="number"
                   min={1}
@@ -1262,9 +1279,9 @@ export default function PlaylistCreator() {
                 />
               </div>
             </div>
-            <Button onClick={crawlTsSegments} disabled={!tsCrawlUrl.trim()}>
+            <Button onClick={crawlTsSegments} disabled={!tsCrawlUrl.trim() || tsCrawling}>
               <Plus className="h-4 w-4 mr-2" />
-              Add Segments
+              {tsCrawling ? "Detecting..." : tsAutoDetect ? "Auto-detect & Add" : "Add Segments"}
             </Button>
           </div>
         </Card>
