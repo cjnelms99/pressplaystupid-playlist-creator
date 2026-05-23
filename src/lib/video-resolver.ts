@@ -128,6 +128,76 @@ export function buildTsSegmentUrls(
   return urls;
 }
 
+/**
+ * Probe one segment URL. Resolves to true if it appears to exist.
+ * Uses HEAD when possible; falls back to a tiny Range GET; finally
+ * falls back to a no-cors GET (which can't read status, but a network
+ * error still rejects, so we treat a successful fetch as "exists").
+ */
+async function probeSegmentExists(url: string, signal?: AbortSignal): Promise<boolean> {
+  try {
+    const res = await fetch(url, { method: 'HEAD', signal });
+    if (res.ok) return true;
+    if (res.status === 404 || res.status === 410 || res.status === 403) return false;
+  } catch { /* fall through */ }
+  try {
+    const res = await fetch(url, {
+      method: 'GET',
+      headers: { Range: 'bytes=0-0' },
+      signal,
+    });
+    if (res.ok || res.status === 206) return true;
+    return false;
+  } catch { /* fall through */ }
+  try {
+    await fetch(url, { method: 'GET', mode: 'no-cors', signal });
+    return true; // opaque response — assume it exists
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Walk forward from the URL's starting index, probing each segment until
+ * one fails or we hit `maxSegments`. Returns the list of URLs that exist.
+ *
+ * `onProgress` is called after each probe with (checked, found).
+ */
+export async function autoDetectTsSegments(
+  templateUrl: string,
+  options: {
+    startOverride?: number;
+    maxSegments?: number;
+    maxConsecutiveMisses?: number;
+    onProgress?: (checked: number, found: number) => void;
+    signal?: AbortSignal;
+  } = {}
+): Promise<string[]> {
+  const pat = detectTsSegmentPattern(templateUrl);
+  if (!pat) return [];
+  const maxSegments = options.maxSegments ?? 1000;
+  const maxMisses = options.maxConsecutiveMisses ?? 2;
+  const start = options.startOverride ?? pat.startIndex;
+
+  const found: string[] = [];
+  let misses = 0;
+  for (let i = 0; i < maxSegments; i++) {
+    if (options.signal?.aborted) break;
+    const n = String(start + i).padStart(pat.padLength, '0');
+    const url = `${pat.prefix}${n}${pat.suffix}`;
+    const exists = await probeSegmentExists(url, options.signal);
+    if (exists) {
+      found.push(url);
+      misses = 0;
+    } else {
+      misses++;
+      if (misses >= maxMisses) break;
+    }
+    options.onProgress?.(i + 1, found.length);
+  }
+  return found;
+}
+
 export async function resolveVideoUrl(url: string): Promise<ResolveResult> {
   try {
     const urlObj = new URL(url.startsWith('http') ? url : `https://${url}`);

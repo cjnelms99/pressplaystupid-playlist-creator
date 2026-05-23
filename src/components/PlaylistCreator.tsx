@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { useTheme } from "@/contexts/ThemeContext";
 import { 
@@ -153,6 +155,8 @@ export default function PlaylistCreator() {
   const [tsCrawlUrl, setTsCrawlUrl] = useState("");
   const [tsCrawlCount, setTsCrawlCount] = useState(10);
   const [tsCrawlStart, setTsCrawlStart] = useState<string>("");
+  const [tsAutoDetect, setTsAutoDetect] = useState(true);
+  const [tsCrawling, setTsCrawling] = useState(false);
   const [showBrowser, setShowBrowser] = useState(false);
   const [browserUrl, setBrowserUrl] = useState("https://google.com");
   
@@ -467,25 +471,56 @@ export default function PlaylistCreator() {
       toast.error("Enter a .ts segment URL (e.g. .../media_1.ts)");
       return;
     }
-    const { detectTsSegmentPattern, buildTsSegmentUrls } = await import('../lib/video-resolver');
+    const { detectTsSegmentPattern, buildTsSegmentUrls, autoDetectTsSegments } =
+      await import('../lib/video-resolver');
     const pattern = detectTsSegmentPattern(template);
     if (!pattern) {
       toast.error("URL must end in a number followed by .ts (e.g. media_1.ts)");
       return;
     }
-    const count = Math.max(1, Math.min(1000, Number(tsCrawlCount) || 1));
     const startOverride = tsCrawlStart.trim() === "" ? undefined : parseInt(tsCrawlStart, 10);
-    const urls = buildTsSegmentUrls(template, count, startOverride);
+    const startIdx = startOverride ?? pattern.startIndex;
 
     const baseName = (() => {
       try { return new URL(template).pathname.split('/').pop()?.replace(/\d+\.ts.*$/i, '') || 'segment_'; }
       catch { return 'segment_'; }
     })();
 
+    let urls: string[];
+    if (tsAutoDetect) {
+      setTsCrawling(true);
+      const maxCap = Math.max(1, Math.min(1000, Number(tsCrawlCount) || 1000));
+      const toastId = toast.loading("Auto-detecting segments...");
+      try {
+        urls = await autoDetectTsSegments(template, {
+          startOverride,
+          maxSegments: maxCap,
+          maxConsecutiveMisses: 2,
+          onProgress: (checked, found) => {
+            toast.loading(`Probing... ${found} found / ${checked} checked`, { id: toastId });
+          },
+        });
+        toast.dismiss(toastId);
+      } catch (err: any) {
+        toast.dismiss(toastId);
+        toast.error(`Auto-detect failed: ${err?.message || err}`);
+        setTsCrawling(false);
+        return;
+      }
+      setTsCrawling(false);
+      if (urls.length === 0) {
+        toast.error("No segments found. Check the URL or disable Auto-detect.");
+        return;
+      }
+    } else {
+      const count = Math.max(1, Math.min(1000, Number(tsCrawlCount) || 1));
+      urls = buildTsSegmentUrls(template, count, startOverride);
+    }
+
     const items: VideoItem[] = urls.map((u, i) => ({
       id: `${Date.now()}-${i}-${Math.random().toString(36).slice(2, 8)}`,
       url: u,
-      title: `${baseName}${(startOverride ?? pattern.startIndex) + i}.ts`,
+      title: `${baseName}${startIdx + i}.ts`,
     }));
 
     setPlaylist(prev => [...prev, ...items]);
@@ -1206,6 +1241,21 @@ export default function PlaylistCreator() {
               value={tsCrawlUrl}
               onChange={(e) => setTsCrawlUrl(e.target.value)}
             />
+            <div className="flex items-center justify-between rounded-md border p-3">
+              <div>
+                <Label htmlFor="ts-auto" className="text-sm font-medium">
+                  Auto-detect segments
+                </Label>
+                <p className="text-xs text-muted-foreground">
+                  Probe the URL sequentially and stop at the first missing segment.
+                </p>
+              </div>
+              <Switch
+                id="ts-auto"
+                checked={tsAutoDetect}
+                onCheckedChange={setTsAutoDetect}
+              />
+            </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="text-xs text-muted-foreground">Start index (optional)</label>
@@ -1217,7 +1267,9 @@ export default function PlaylistCreator() {
                 />
               </div>
               <div>
-                <label className="text-xs text-muted-foreground">Number of segments</label>
+                <label className="text-xs text-muted-foreground">
+                  {tsAutoDetect ? "Max segments to probe" : "Number of segments"}
+                </label>
                 <Input
                   type="number"
                   min={1}
@@ -1227,9 +1279,9 @@ export default function PlaylistCreator() {
                 />
               </div>
             </div>
-            <Button onClick={crawlTsSegments} disabled={!tsCrawlUrl.trim()}>
+            <Button onClick={crawlTsSegments} disabled={!tsCrawlUrl.trim() || tsCrawling}>
               <Plus className="h-4 w-4 mr-2" />
-              Add Segments
+              {tsCrawling ? "Detecting..." : tsAutoDetect ? "Auto-detect & Add" : "Add Segments"}
             </Button>
           </div>
         </Card>
