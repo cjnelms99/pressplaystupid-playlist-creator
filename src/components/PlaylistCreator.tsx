@@ -461,6 +461,39 @@ export default function PlaylistCreator() {
     toast.success(`Adding ${urls.length} videos to playlist...`);
   };
 
+  const crawlTsSegments = async () => {
+    const template = tsCrawlUrl.trim();
+    if (!template) {
+      toast.error("Enter a .ts segment URL (e.g. .../media_1.ts)");
+      return;
+    }
+    const { detectTsSegmentPattern, buildTsSegmentUrls } = await import('../lib/video-resolver');
+    const pattern = detectTsSegmentPattern(template);
+    if (!pattern) {
+      toast.error("URL must end in a number followed by .ts (e.g. media_1.ts)");
+      return;
+    }
+    const count = Math.max(1, Math.min(1000, Number(tsCrawlCount) || 1));
+    const startOverride = tsCrawlStart.trim() === "" ? undefined : parseInt(tsCrawlStart, 10);
+    const urls = buildTsSegmentUrls(template, count, startOverride);
+
+    const baseName = (() => {
+      try { return new URL(template).pathname.split('/').pop()?.replace(/\d+\.ts.*$/i, '') || 'segment_'; }
+      catch { return 'segment_'; }
+    })();
+
+    const items: VideoItem[] = urls.map((u, i) => ({
+      id: `${Date.now()}-${i}-${Math.random().toString(36).slice(2, 8)}`,
+      url: u,
+      title: `${baseName}${(startOverride ?? pattern.startIndex) + i}.ts`,
+    }));
+
+    setPlaylist(prev => [...prev, ...items]);
+    toast.success(`Added ${items.length} .ts segments to playlist`);
+    setTsCrawlUrl("");
+    setTsCrawlStart("");
+  };
+
   const removeVideo = (id: string) => {
     const index = playlist.findIndex(v => v.id === id);
     setPlaylist(prev => prev.filter(v => v.id !== id));
