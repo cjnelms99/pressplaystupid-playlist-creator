@@ -153,6 +153,8 @@ export default function PlaylistCreator() {
   const [tsCrawlUrl, setTsCrawlUrl] = useState("");
   const [tsCrawlCount, setTsCrawlCount] = useState(10);
   const [tsCrawlStart, setTsCrawlStart] = useState<string>("");
+  const [tsAutoDetect, setTsAutoDetect] = useState(true);
+  const [tsCrawling, setTsCrawling] = useState(false);
   const [showBrowser, setShowBrowser] = useState(false);
   const [browserUrl, setBrowserUrl] = useState("https://google.com");
   
