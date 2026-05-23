@@ -518,14 +518,45 @@ export default function PlaylistCreator() {
       urls = buildTsSegmentUrls(template, count, startOverride);
     }
 
-    const items: VideoItem[] = urls.map((u, i) => ({
-      id: `${Date.now()}-${i}-${Math.random().toString(36).slice(2, 8)}`,
-      url: u,
-      title: `${baseName}${startIdx + i}.ts`,
-    }));
+    if (tsCompile) {
+      setTsCrawling(true);
+      const toastId = toast.loading(`Compiling ${urls.length} segments...`);
+      try {
+        const { compileTsSegments } = await import('../lib/ts-compiler');
+        const { blobUrl, size } = await compileTsSegments(urls, (stage, cur, total) => {
+          const pct = total ? Math.round((cur / total) * 100) : 0;
+          const label =
+            stage === 'downloading'
+              ? `Downloading segments ${cur}/${total}`
+              : stage === 'loading-ffmpeg'
+              ? 'Loading ffmpeg...'
+              : `Remuxing to MP4... ${pct}%`;
+          toast.loading(label, { id: toastId });
+        });
+        toast.dismiss(toastId);
+        const item: VideoItem = {
+          id: `${Date.now()}-compiled-${Math.random().toString(36).slice(2, 8)}`,
+          url: blobUrl,
+          title: `${baseName}${startIdx}-${startIdx + urls.length - 1} (compiled, ${(size / 1024 / 1024).toFixed(1)} MB)`,
+        };
+        setPlaylist(prev => [...prev, item]);
+        toast.success(`Compiled ${urls.length} segments into one MP4`);
+      } catch (err: any) {
+        toast.dismiss(toastId);
+        toast.error(`Compile failed: ${err?.message || err}`);
+      } finally {
+        setTsCrawling(false);
+      }
+    } else {
+      const items: VideoItem[] = urls.map((u, i) => ({
+        id: `${Date.now()}-${i}-${Math.random().toString(36).slice(2, 8)}`,
+        url: u,
+        title: `${baseName}${startIdx + i}.ts`,
+      }));
+      setPlaylist(prev => [...prev, ...items]);
+      toast.success(`Added ${items.length} .ts segments to playlist`);
+    }
 
-    setPlaylist(prev => [...prev, ...items]);
-    toast.success(`Added ${items.length} .ts segments to playlist`);
     setTsCrawlUrl("");
     setTsCrawlStart("");
   };
