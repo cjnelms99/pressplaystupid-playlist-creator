@@ -150,6 +150,9 @@ export default function PlaylistCreator() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [newUrl, setNewUrl] = useState("");
   const [bulkUrls, setBulkUrls] = useState("");
+  const [tsCrawlUrl, setTsCrawlUrl] = useState("");
+  const [tsCrawlCount, setTsCrawlCount] = useState(10);
+  const [tsCrawlStart, setTsCrawlStart] = useState<string>("");
   const [showBrowser, setShowBrowser] = useState(false);
   const [browserUrl, setBrowserUrl] = useState("https://google.com");
   
@@ -456,6 +459,39 @@ export default function PlaylistCreator() {
 
     setBulkUrls("");
     toast.success(`Adding ${urls.length} videos to playlist...`);
+  };
+
+  const crawlTsSegments = async () => {
+    const template = tsCrawlUrl.trim();
+    if (!template) {
+      toast.error("Enter a .ts segment URL (e.g. .../media_1.ts)");
+      return;
+    }
+    const { detectTsSegmentPattern, buildTsSegmentUrls } = await import('../lib/video-resolver');
+    const pattern = detectTsSegmentPattern(template);
+    if (!pattern) {
+      toast.error("URL must end in a number followed by .ts (e.g. media_1.ts)");
+      return;
+    }
+    const count = Math.max(1, Math.min(1000, Number(tsCrawlCount) || 1));
+    const startOverride = tsCrawlStart.trim() === "" ? undefined : parseInt(tsCrawlStart, 10);
+    const urls = buildTsSegmentUrls(template, count, startOverride);
+
+    const baseName = (() => {
+      try { return new URL(template).pathname.split('/').pop()?.replace(/\d+\.ts.*$/i, '') || 'segment_'; }
+      catch { return 'segment_'; }
+    })();
+
+    const items: VideoItem[] = urls.map((u, i) => ({
+      id: `${Date.now()}-${i}-${Math.random().toString(36).slice(2, 8)}`,
+      url: u,
+      title: `${baseName}${(startOverride ?? pattern.startIndex) + i}.ts`,
+    }));
+
+    setPlaylist(prev => [...prev, ...items]);
+    toast.success(`Added ${items.length} .ts segments to playlist`);
+    setTsCrawlUrl("");
+    setTsCrawlStart("");
   };
 
   const removeVideo = (id: string) => {
@@ -1154,6 +1190,47 @@ export default function PlaylistCreator() {
                 </Button>
               </div>
             </div>
+          </div>
+        </Card>
+
+        {/* Crawl .ts segments */}
+        <Card className="p-6">
+          <h2 className="text-xl font-bold mb-2">Crawl .ts Segments</h2>
+          <p className="text-sm text-muted-foreground mb-4">
+            Paste a URL ending in a numbered <code>.ts</code> file (e.g.{" "}
+            <code>.../media_1.ts</code>) and we'll add a sequence of segments to the playlist.
+          </p>
+          <div className="space-y-3">
+            <Input
+              placeholder="https://example.com/path/media_1.ts"
+              value={tsCrawlUrl}
+              onChange={(e) => setTsCrawlUrl(e.target.value)}
+            />
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="text-xs text-muted-foreground">Start index (optional)</label>
+                <Input
+                  type="number"
+                  placeholder="auto from URL"
+                  value={tsCrawlStart}
+                  onChange={(e) => setTsCrawlStart(e.target.value)}
+                />
+              </div>
+              <div>
+                <label className="text-xs text-muted-foreground">Number of segments</label>
+                <Input
+                  type="number"
+                  min={1}
+                  max={1000}
+                  value={tsCrawlCount}
+                  onChange={(e) => setTsCrawlCount(parseInt(e.target.value) || 1)}
+                />
+              </div>
+            </div>
+            <Button onClick={crawlTsSegments} disabled={!tsCrawlUrl.trim()}>
+              <Plus className="h-4 w-4 mr-2" />
+              Add Segments
+            </Button>
           </div>
         </Card>
 
