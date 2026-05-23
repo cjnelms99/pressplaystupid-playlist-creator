@@ -1193,6 +1193,47 @@ export default function PlaylistCreator() {
           </div>
         </Card>
 
+        {/* Crawl .ts segments */}
+        <Card className="p-6">
+          <h2 className="text-xl font-bold mb-2">Crawl .ts Segments</h2>
+          <p className="text-sm text-muted-foreground mb-4">
+            Paste a URL ending in a numbered <code>.ts</code> file (e.g.{" "}
+            <code>.../media_1.ts</code>) and we'll add a sequence of segments to the playlist.
+          </p>
+          <div className="space-y-3">
+            <Input
+              placeholder="https://example.com/path/media_1.ts"
+              value={tsCrawlUrl}
+              onChange={(e) => setTsCrawlUrl(e.target.value)}
+            />
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="text-xs text-muted-foreground">Start index (optional)</label>
+                <Input
+                  type="number"
+                  placeholder="auto from URL"
+                  value={tsCrawlStart}
+                  onChange={(e) => setTsCrawlStart(e.target.value)}
+                />
+              </div>
+              <div>
+                <label className="text-xs text-muted-foreground">Number of segments</label>
+                <Input
+                  type="number"
+                  min={1}
+                  max={1000}
+                  value={tsCrawlCount}
+                  onChange={(e) => setTsCrawlCount(parseInt(e.target.value) || 1)}
+                />
+              </div>
+            </div>
+            <Button onClick={crawlTsSegments} disabled={!tsCrawlUrl.trim()}>
+              <Plus className="h-4 w-4 mr-2" />
+              Add Segments
+            </Button>
+          </div>
+        </Card>
+
         {/* YouTube Search */}
         <Card className="p-6">
           <h2 className="text-xl font-bold mb-4">Search YouTube</h2>
