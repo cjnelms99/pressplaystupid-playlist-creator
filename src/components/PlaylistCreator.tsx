@@ -469,25 +469,56 @@ export default function PlaylistCreator() {
       toast.error("Enter a .ts segment URL (e.g. .../media_1.ts)");
       return;
     }
-    const { detectTsSegmentPattern, buildTsSegmentUrls } = await import('../lib/video-resolver');
+    const { detectTsSegmentPattern, buildTsSegmentUrls, autoDetectTsSegments } =
+      await import('../lib/video-resolver');
     const pattern = detectTsSegmentPattern(template);
     if (!pattern) {
       toast.error("URL must end in a number followed by .ts (e.g. media_1.ts)");
       return;
     }
-    const count = Math.max(1, Math.min(1000, Number(tsCrawlCount) || 1));
     const startOverride = tsCrawlStart.trim() === "" ? undefined : parseInt(tsCrawlStart, 10);
-    const urls = buildTsSegmentUrls(template, count, startOverride);
+    const startIdx = startOverride ?? pattern.startIndex;
 
     const baseName = (() => {
       try { return new URL(template).pathname.split('/').pop()?.replace(/\d+\.ts.*$/i, '') || 'segment_'; }
       catch { return 'segment_'; }
     })();
 
+    let urls: string[];
+    if (tsAutoDetect) {
+      setTsCrawling(true);
+      const maxCap = Math.max(1, Math.min(1000, Number(tsCrawlCount) || 1000));
+      const toastId = toast.loading("Auto-detecting segments...");
+      try {
+        urls = await autoDetectTsSegments(template, {
+          startOverride,
+          maxSegments: maxCap,
+          maxConsecutiveMisses: 2,
+          onProgress: (checked, found) => {
+            toast.loading(`Probing... ${found} found / ${checked} checked`, { id: toastId });
+          },
+        });
+        toast.dismiss(toastId);
+      } catch (err: any) {
+        toast.dismiss(toastId);
+        toast.error(`Auto-detect failed: ${err?.message || err}`);
+        setTsCrawling(false);
+        return;
+      }
+      setTsCrawling(false);
+      if (urls.length === 0) {
+        toast.error("No segments found. Check the URL or disable Auto-detect.");
+        return;
+      }
+    } else {
+      const count = Math.max(1, Math.min(1000, Number(tsCrawlCount) || 1));
+      urls = buildTsSegmentUrls(template, count, startOverride);
+    }
+
     const items: VideoItem[] = urls.map((u, i) => ({
       id: `${Date.now()}-${i}-${Math.random().toString(36).slice(2, 8)}`,
       url: u,
-      title: `${baseName}${(startOverride ?? pattern.startIndex) + i}.ts`,
+      title: `${baseName}${startIdx + i}.ts`,
     }));
 
     setPlaylist(prev => [...prev, ...items]);
