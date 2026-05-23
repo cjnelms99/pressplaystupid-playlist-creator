@@ -1288,6 +1288,21 @@ export default function PlaylistCreator() {
                 onCheckedChange={setTsAutoDetect}
               />
             </div>
+            <div className="flex items-center justify-between rounded-md border p-3">
+              <div>
+                <Label htmlFor="ts-compile" className="text-sm font-medium">
+                  Compile into one MP4
+                </Label>
+                <p className="text-xs text-muted-foreground">
+                  Download all segments and remux locally into a single playable MP4 (uses ffmpeg.wasm — no upload).
+                </p>
+              </div>
+              <Switch
+                id="ts-compile"
+                checked={tsCompile}
+                onCheckedChange={setTsCompile}
+              />
+            </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="text-xs text-muted-foreground">Start index (optional)</label>
@@ -1313,7 +1328,13 @@ export default function PlaylistCreator() {
             </div>
             <Button onClick={crawlTsSegments} disabled={!tsCrawlUrl.trim() || tsCrawling}>
               <Plus className="h-4 w-4 mr-2" />
-              {tsCrawling ? "Detecting..." : tsAutoDetect ? "Auto-detect & Add" : "Add Segments"}
+              {tsCrawling
+                ? (tsCompile ? "Compiling..." : "Detecting...")
+                : tsCompile
+                ? "Compile & Add MP4"
+                : tsAutoDetect
+                ? "Auto-detect & Add"
+                : "Add Segments"}
             </Button>
           </div>
         </Card>
