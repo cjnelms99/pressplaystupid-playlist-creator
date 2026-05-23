@@ -82,13 +82,17 @@ export async function compileTsSegments(
   }
 
   const out = await ff.readFile(outputName);
-  const outBytes = out instanceof Uint8Array ? out : new Uint8Array(out as ArrayBuffer);
+  const outBytes: Uint8Array =
+    out instanceof Uint8Array ? out : new TextEncoder().encode(out as string);
 
   // Clean up virtual FS
   try { await ff.deleteFile(inputName); } catch {}
   try { await ff.deleteFile(outputName); } catch {}
 
-  const blob = new Blob([outBytes], { type: 'video/mp4' });
+  // Copy into a fresh ArrayBuffer so Blob accepts it (avoids SharedArrayBuffer typing)
+  const safeBuf = new Uint8Array(outBytes.byteLength);
+  safeBuf.set(outBytes);
+  const blob = new Blob([safeBuf], { type: 'video/mp4' });
   const blobUrl = URL.createObjectURL(blob);
   onProgress?.('remuxing', 1, 1);
 
