@@ -26,3 +26,6 @@ dist-ssr
 # Envs
 .env
 .env.local
+
+# Lovable sandbox workspace directory
+.workspace/

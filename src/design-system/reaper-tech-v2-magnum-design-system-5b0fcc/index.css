@@ -1,0 +1,181 @@
+
+/* Reaper Tech V2 — gothic cyberpunk with liquid-glass accents */
+@layer base {
+  :root {
+    --background: 240 10% 3%;
+    --foreground: 190 20% 94%;
+    --card: 230 20% 7%;
+    --card-foreground: 190 20% 94%;
+    --popover: 230 25% 7%;
+    --popover-foreground: 190 20% 94%;
+    --primary: 188 86% 53%;
+    --primary-foreground: 240 10% 4%;
+    --secondary: 230 18% 12%;
+    --secondary-foreground: 190 20% 94%;
+    --muted: 230 15% 12%;
+    --muted-foreground: 220 10% 62%;
+    --accent: 25 95% 53%;
+    --accent-foreground: 240 10% 4%;
+    --destructive: 0 75% 55%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 152 70% 50%;
+    --warning: 45 95% 58%;
+    --border: 225 20% 16%;
+    --input: 225 20% 16%;
+    --ring: 188 86% 53%;
+    --radius: 0.85rem;
+
+    --glass-blue: 217 100% 78%;
+    --glass-violet: 266 82% 82%;
+    --glass-bg: 230 30% 12%;
+
+    --gradient-brand: linear-gradient(120deg, hsl(var(--primary)), hsl(var(--glass-blue)) 45%, hsl(var(--glass-violet)) 70%, hsl(var(--accent)));
+    --gradient-aura: radial-gradient(60% 50% at 20% 0%, hsl(var(--primary) / 0.18), transparent 70%),
+      radial-gradient(50% 40% at 85% 10%, hsl(var(--glass-violet) / 0.14), transparent 70%),
+      radial-gradient(45% 40% at 60% 100%, hsl(var(--accent) / 0.12), transparent 70%);
+    --shadow-glow: 0 0 40px -8px hsl(var(--primary) / 0.45);
+    --shadow-glow-accent: 0 0 40px -8px hsl(var(--accent) / 0.45);
+
+    --sidebar-background: 230 20% 6%;
+    --sidebar-foreground: 190 20% 94%;
+    --sidebar-primary: 188 86% 53%;
+    --sidebar-primary-foreground: 240 10% 4%;
+    --sidebar-accent: 230 18% 12%;
+    --sidebar-accent-foreground: 190 20% 94%;
+    --sidebar-border: 225 20% 16%;
+    --sidebar-ring: 188 86% 53%;
+    --glass-line: var(--glass-blue) / 0.14;
+    --glass-shadow: inset 0 1px 0 hsl(var(--foreground) / 0.08), 0 20px 50px -20px hsl(240 50% 2% / 0.8);
+    --glass-alpha-a: 0.55; --glass-alpha-b: 0.25;
+  }
+
+  /* Light version — Splend-it palette */
+  .light {
+    --background: 210 35% 97%;
+    --foreground: 230 35% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 230 35% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 230 35% 10%;
+    --primary: 190 92% 33%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 214 32% 92%;
+    --secondary-foreground: 230 35% 12%;
+    --muted: 214 28% 92%;
+    --muted-foreground: 224 18% 38%;
+    --accent: 22 92% 45%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 78% 48%;
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 154 72% 32%;
+    --warning: 34 94% 40%;
+    --info: 196 90% 36%;
+    --danger: 0 78% 46%;
+
+    --border: 215 26% 85%;
+    --input: 215 26% 83%;
+    --ring: 190 92% 33%;
+    --radius: 0.85rem;
+
+    --glass-blue: 212 95% 48%;
+    --glass-violet: 266 72% 56%;
+    --glass-bg: 0 0% 100%;
+    --glass-surface: linear-gradient(135deg, hsl(var(--glass-bg) / 0.78), hsl(var(--glass-bg) / 0.56));
+    --glass-surface-strong: linear-gradient(135deg, hsl(var(--glass-bg) / 0.92), hsl(var(--glass-bg) / 0.78));
+    --glass-border: hsl(var(--glass-blue) / 0.22);
+    --glass-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.9), 0 16px 40px -20px hsl(225 40% 25% / 0.18);
+
+    --gradient-brand: linear-gradient(120deg, hsl(var(--primary)), hsl(var(--glass-blue)) 45%, hsl(var(--glass-violet)) 70%, hsl(var(--accent)));
+    --gradient-aura: radial-gradient(60% 50% at 20% 0%, hsl(var(--primary) / 0.14), transparent 70%),
+      radial-gradient(50% 40% at 85% 10%, hsl(var(--glass-violet) / 0.12), transparent 70%),
+      radial-gradient(45% 40% at 60% 100%, hsl(var(--accent) / 0.1), transparent 70%);
+    --shadow-glow: 0 8px 28px -8px hsl(var(--primary) / 0.38);
+    --shadow-glow-accent: 0 8px 28px -8px hsl(var(--accent) / 0.35);
+
+    --sidebar-background: 210 35% 96%;
+    --sidebar-foreground: 230 35% 12%;
+    --sidebar-primary: 190 92% 33%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 214 32% 90%;
+    --sidebar-accent-foreground: 230 35% 12%;
+    --sidebar-border: 215 26% 85%;
+    --sidebar-ring: 190 92% 33%;
+  
+    --glass-line: var(--glass-blue) / 0.22;
+    --glass-alpha-a: 0.78; --glass-alpha-b: 0.56;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground font-mono antialiased;
+    background-image: var(--gradient-aura);
+    background-attachment: fixed;
+  }
+}
+
+@layer components {
+  .glass {
+    background: linear-gradient(135deg, hsl(var(--glass-bg) / var(--glass-alpha-a)), hsl(var(--glass-bg) / var(--glass-alpha-b)));
+    border: 1px solid hsl(var(--glass-line));
+    box-shadow: var(--glass-shadow);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+  }
+  .glass-strong {
+    @apply glass;
+    --glass-alpha-a: 0.85;
+    background: linear-gradient(135deg, hsl(var(--glass-bg) / 0.8), hsl(var(--glass-bg) / 0.5));
+  }
+  .text-gradient-brand {
+    background-image: var(--gradient-brand);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .glitch {
+    position: relative;
+  }
+  .glitch::before,
+  .glitch::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .glitch::before {
+    color: hsl(var(--accent));
+    transform: translate(-2px, 0);
+    clip-path: inset(0 0 55% 0);
+    opacity: 0.7;
+    animation: glitch-shift 3.5s infinite steps(1);
+  }
+  .glitch::after {
+    color: hsl(var(--glass-violet));
+    transform: translate(2px, 0);
+    clip-path: inset(55% 0 0 0);
+    opacity: 0.7;
+    animation: glitch-shift 2.7s infinite reverse steps(1);
+  }
+  /* Light theme: the colour-split overlay muddies dark-on-light headings, so keep them clean. */
+  .light .glitch::before,
+  .light .glitch::after { display: none; }
+  .scanlines {
+    background-image: repeating-linear-gradient(0deg, hsl(var(--foreground) / 0.03) 0 1px, transparent 1px 3px);
+  }
+}
+
+@keyframes glitch-shift {
+  0%, 88%, 100% { transform: translate(0, 0); opacity: 0; }
+  90% { transform: translate(-4px, 1px); opacity: 0.8; }
+  93% { transform: translate(4px, -1px); opacity: 0.8; }
+  96% { transform: translate(-2px, 2px); opacity: 0.8; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glitch::before, .glitch::after { animation: none; }
+}
