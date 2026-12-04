@@ -52,6 +52,14 @@ export default {
 					DEFAULT: 'hsl(var(--card))',
 					foreground: 'hsl(var(--card-foreground))'
 				},
+				success: 'hsl(var(--success))',
+				warning: 'hsl(var(--warning))',
+				info: 'hsl(var(--info))',
+				danger: 'hsl(var(--danger))',
+				'glass-blue': 'hsl(var(--glass-blue))',
+				'glass-violet': 'hsl(var(--glass-violet))',
+				'glass-bg': 'hsl(var(--glass-bg))',
+				'glass-border': 'var(--glass-border)',
 				sidebar: {
 					DEFAULT: 'hsl(var(--sidebar-background))',
 					foreground: 'hsl(var(--sidebar-foreground))',
@@ -62,6 +70,10 @@ export default {
 					border: 'hsl(var(--sidebar-border))',
 					ring: 'hsl(var(--sidebar-ring))'
 				}
+			},
+			boxShadow: {
+				glow: 'var(--shadow-glow)',
+				'glow-accent': 'var(--shadow-glow-accent)'
 			},
 			borderRadius: {
 				lg: 'var(--radius)',

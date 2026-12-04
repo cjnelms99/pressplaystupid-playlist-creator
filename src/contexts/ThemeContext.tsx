@@ -63,8 +63,10 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
     // Apply to document
     if (shouldBeDark) {
       document.documentElement.classList.add('dark');
+      document.documentElement.classList.remove('light');
     } else {
       document.documentElement.classList.remove('dark');
+      document.documentElement.classList.add('light');
     }
   }, [darkModeOption, isVideoPlaying]);
 
