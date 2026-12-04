@@ -8,6 +8,7 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { useTheme } from "@/contexts/ThemeContext";
+import { ErrorExplainer } from "@/components/ErrorExplainer";
 import { 
   Trash2, 
   GripVertical, 
@@ -158,6 +159,7 @@ export default function PlaylistCreator() {
   const [tsAutoDetect, setTsAutoDetect] = useState(true);
   const [tsCrawling, setTsCrawling] = useState(false);
   const [tsCompile, setTsCompile] = useState(false);
+  const [lastCompileError, setLastCompileError] = useState("");
   const [showBrowser, setShowBrowser] = useState(false);
   const [browserUrl, setBrowserUrl] = useState("https://google.com");
   
@@ -543,6 +545,7 @@ export default function PlaylistCreator() {
         toast.success(`Compiled ${urls.length} segments into one MP4`);
       } catch (err: any) {
         toast.dismiss(toastId);
+        setLastCompileError(String(err?.message || err));
         toast.error(`Compile failed: ${err?.message || err}`);
       } finally {
         setTsCrawling(false);
@@ -1336,6 +1339,7 @@ export default function PlaylistCreator() {
                 ? "Auto-detect & Add"
                 : "Add Segments"}
             </Button>
+            <ErrorExplainer initialError={lastCompileError} />
           </div>
         </Card>
 
